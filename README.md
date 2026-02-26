@@ -95,6 +95,19 @@ Every review produces `INTENT_REVIEW.md` with structured findings. In Code-Level
 
 In High-Level mode, findings use module/feature names and observable behavior instead of file:line, plus a Technical Appendix maps each finding back to exact code locations so developers can act on non-technical reports.
 
+## Best Practices
+
+Intent Review works best with **focused, well-bounded changes**. The narrower the scope, the sharper the intent alignment.
+
+| Scope | Quality | Why |
+|-------|---------|-----|
+| 1 PR or feature branch | Best | Clear intent, focused review |
+| Last commit | Best | Single purpose |
+| Last N commits (same feature) | Good | Bounded, cohesive |
+| "Review everything" | Avoid | No clear intent to align against |
+
+Broad scope dilutes intent — when changes span unrelated modules, the skill can't distinguish ALIGNED from EXCESS effectively. If you have a large branch, let the skill suggest module-by-module review instead.
+
 ## Requirements
 
 - git (to analyze changes)

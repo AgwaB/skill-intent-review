@@ -55,3 +55,50 @@ The diff is large (N lines across M files). How would you like to proceed?
 ```
 
 If user selects subset, show files sorted by lines changed (most first) and let user pick which to review.
+
+## Scope Quality Guidelines
+
+The skill's core value — comparing intent against implementation — works best with focused, well-bounded changes. Broader scope dilutes intent precision and reduces review quality.
+
+| Quality | Scope Type | Example | Why |
+|---------|-----------|---------|-----|
+| **Ideal** | Single PR or feature branch | `Branch vs main (7 commits)` — all for auth refactor | Clear intent, focused changes |
+| **Ideal** | Last commit | `Last commit: fix token refresh` | Single purpose, easy to verify |
+| **Good** | Last N commits (same feature) | `range HEAD~3..HEAD` — all auth-related | Bounded, cohesive intent |
+| **Good** | Specific directory subset | "Only review src/auth" | Module-scoped intent |
+| **Discouraged** | Entire repo with no change boundary | "Review everything" | No clear intent to align against |
+| **Discouraged** | Multi-feature branch with unrelated changes | Branch touching auth, payments, UI, and docs | Multiple intents compete, findings lose context |
+
+## Broad Scope Detection
+
+After scope selection, evaluate whether the scope is too broad for effective intent alignment.
+
+### Trigger Conditions (any one is sufficient)
+
+1. **No git change boundary**: User requests review of "everything" or "the whole repo" without a diff range
+2. **Multi-module spread**: Changed files span 3+ unrelated top-level modules
+3. **Multi-intent signal**: Commit messages or file patterns suggest 2+ unrelated purposes
+
+### Response Protocol
+
+When broad scope is detected:
+
+1. **Recommend narrowing** via AskUserQuestion — suggest specific alternatives:
+   ```
+   This scope covers N files across M modules (list modules).
+   Narrower scope produces more precise intent alignment.
+
+   Suggestions:
+   - Review by module: src/auth (12 files), src/session (8 files)
+   - Review last 3 commits only
+   - Focus on a specific feature area
+
+   Proceed with full scope or narrow down?
+   ```
+
+2. **If user proceeds with broad scope**:
+   - Phase 1: require explicit primary intent confirmation ("What is the single most important goal?")
+   - Secondary intents get lighter coverage (noted but not deeply reviewed)
+   - Phase 3 metadata: add `Scope: Broad (user confirmed)`
+
+3. **Never block**: Always allow the user to proceed — this is guidance, not enforcement

@@ -23,6 +23,7 @@ The workflow has three phases: scope the review, gather and confirm intent, then
 
 ### MUST DO
 - Confirm intent BEFORE reviewing code (intent alignment before quality)
+- Recommend focused scope when review spans multiple unrelated modules (see `references/scope-strategies.md`)
 - Ask one question at a time via AskUserQuestion
 - Include `file:line` references in every finding (Code-Level mode) or module/feature references (High-Level mode); GAP findings use `n/a (not implemented)` or the target file
 - Adopt skeptical stance: verify every claim by reading actual code
@@ -70,6 +71,14 @@ Default (N twice) = Assisted + Code-Level = standard behavior.
 4. Run `scripts/gather-changes.sh diff <selected-scope>` to extract changes
 5. If diff exceeds 500 lines, offer to review all or select a file subset
 6. If `gather-changes.sh diff` exits with code 2: re-present scope selection only (mode selection is preserved)
+
+#### Step 3 — Scope Quality Check
+
+1. Evaluate selected scope breadth (see `references/scope-strategies.md` § Broad Scope Detection)
+2. If broad scope detected (3+ unrelated modules, no change boundary, or multi-intent signals):
+   - Recommend narrowing via AskUserQuestion with specific alternatives (module subsets, commit ranges)
+   - If user proceeds: require explicit primary intent in Phase 1, apply lighter coverage to secondary intents
+3. If scope is focused: proceed directly to Phase 1
 
 ### Phase 1: Intent Gathering
 
@@ -188,6 +197,7 @@ Verdict rules (unchanged):
 - **No explicit intent**: Use Priority 6 (codebase inference), allocate more confirmation questions in Phase 1.
 - **Conflicting sources**: Present the conflict via AskUserQuestion, ask developer to resolve.
 - **Large diff (>500 lines)**: Offer file subset selection after scope choice, sorted by change size.
+- **Broad/unfocused scope**: Recommend narrowing when files span 3+ unrelated modules. If user proceeds, require primary intent confirmation and apply lighter coverage to secondary intents.
 - **Developer declines questions**: Proceed with best available intent, note uncertainty in Open Questions.
 - **`gather-changes.sh` exit code 2**: Re-present scope selection without gh-dependent options.
 - **Direct mode fallback**: If user cannot articulate intent after multiple attempts, offer to switch to Assisted mode.
